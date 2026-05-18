@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password & Health Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #1a1a1a;
+            min-height: 100vh;
+            box-sizing: border-box;
+
+            background: linear-gradient(to right, #f4f7fb 0%, #f4f7fb 50%, #eef5f3 50%, #eef5f3 100%);
+
+
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 40px;
+            padding: 60px 40px;
+        }
+
+        .container {
+            box-sizing: border-box;
+            display: block !important;
+            width: 100%;
+            background: #ffffff !important;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05) !important;
+            transition: all 0.3s ease;
+        }
+
+        .container:not(.calculator) {
+            max-width: 480px;
+            border-radius: 12px;
+            padding: 28px !important;
+            font-family: Arial, sans-serif;
+        }
+
+        .container:not(.calculator) h1 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .container:not(.calculator) h2 {
+            font-size: 16px;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            color: #4b5563;
+        }
+
+        .container:not(.calculator) label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .container:not(.calculator) input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd0d8;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 16px;
+            box-sizing: border-box;
+        }
+
+        .container:not(.calculator) .meter {
+            height: 10px;
+            border-radius: 5px;
+            background: #e5e7eb;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .container:not(.calculator) .meter-fill {
+            height: 100%;
+            width: 0;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #ef4444;
+        }
+
+        .container:not(.calculator) .strength-text {
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 15px;
+            color: #1f2937;
+        }
+
+        .container:not(.calculator) .suggestions {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        .container:not(.calculator) .suggestions li {
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .container:not(.calculator) .suggestions li.positive {
+            background: #f0fdf4;
+            color: #166534;
+            border-left: 4px solid #22c55e;
+        }
+
+        .container:not(.calculator) .suggestions li.negative {
+            background: #fef2f2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        .container.calculator {
+            max-width: 480px;
+            border-radius: 16px;
+            padding: 32px !important;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container.calculator h1 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 24px;
+            text-align: center;
+            color: #0f766e;
+            letter-spacing: -0.5px;
+            font-weight: 700;
+        }
+
+        .container.calculator label {
+            display: block;
+            margin-top: 14px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .container.calculator input,
+        .container.calculator select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 15px;
+            box-sizing: border-box;
+            background-color: #f9fafb;
+            color: #1f2937;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+        }
+
+        .container.calculator input:focus,
+        .container.calculator select:focus {
+            outline: none;
+            border-color: #0f766e;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.1);
+        }
+
+        .container.calculator .result-text {
+            margin-top: 24px;
+            padding: 16px;
+            background: #f0fdfa;
+            border-radius: 12px;
+            border-left: 5px solid #0f766e;
+            color: #115e59;
+            font-weight: 600;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .container.calculator .feedback-text {
+            font-weight: 600;
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .container.calculator .status-normal {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .container.calculator .status-warn {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .container.calculator .status-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+                align-items: center;
+                gap: 50px;
+                background: linear-gradient(to bottom, #f4f7fb 0%, #f4f7fb 50%, #eef5f3 50%, #eef5f3 100%);
+                padding: 40px 20px;
+            }
+
+            .container:not(.calculator),
+            .container.calculator {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Password Strength Checker</h1>
+        <label for="password-input">Enter a password</label>
+        <input id="password-input" type="password" placeholder="Type your password here"
+            aria-describedby="strength-text" />
+
+        <div class="meter" aria-hidden="true">
+            <div class="meter-fill" id="meter-fill"></div>
+        </div>
+        <div class="strength-text" id="strength-text">Start typing to evaluate password strength.</div>
+
+        <h2>Improvement Suggestions</h2>
+        <ul class="suggestions" id="suggestions-list">
+            <li class="negative">Use a longer password with at least 12 characters.</li>
+            <li class="negative">Include uppercase letters, lowercase letters, numbers, and symbols.</li>
+            <li class="negative">Avoid repeated characters and easy patterns.</li>
+        </ul>
+    </div>
+
+    <div class="container calculator">
+        <h1>Ideal Weight & BMI Calculator</h1>
+
+        <label for="formula-select">Choose formula</label>
+        <select id="formula-select">
+            <option value="bmi">BMI-based (BMI 22)</option>
+            <option value="ibw">IBW - Devine formula</option>
+        </select>
+
+        <label for="height-input">Height (cm)</label>
+        <input id="height-input" type="number" min="50" max="250" placeholder="Enter height in centimetres" />
+
+        <label for="weight-input">Current Weight (kg) <span
+                style="font-weight: normal; font-size: 12px; color: #6b7280;">(For Advice & Category)</span></label>
+        <input id="weight-input" type="number" min="10" max="300" placeholder="Enter weight in kilograms" />
+
+        <label for="gender-select">Gender</label>
+        <select id="gender-select">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+        </select>
+
+        <div class="result-text" id="ideal-weight-result">Enter your details to calculate your ideal weight.</div>
+        <div id="feedback-result" class="feedback-text" style="display: none;"></div>
+    </div>
+
+    <script>
+        const passwordInput = document.getElementById('password-input');
+        const meterFill = document.getElementById('meter-fill');
+        const strengthText = document.getElementById('strength-text');
+        const suggestionsList = document.getElementById('suggestions-list');
+
+        function evaluatePassword(password) {
+            const criteria = {
+                length: password.length >= 12,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                symbol: /[^A-Za-z0-9]/.test(password),
+                noRepeat: !/(.)\1{2,}/.test(password),
+                noCommon: !/(password|123456|qwerty|letmein|admin)/i.test(password)
+            };
+
+            let score = 0;
+            if (criteria.length) score += 1;
+            if (criteria.uppercase) score += 1;
+            if (criteria.lowercase) score += 1;
+            if (criteria.number) score += 1;
+            if (criteria.symbol) score += 1;
+            if (criteria.noRepeat) score += 1;
+            if (criteria.noCommon) score += 1;
+
+            return { score, criteria };
+        }
+
+        function getStrengthDetails(score) {
+            if (score <= 2) return { label: 'Weak', color: '#f44336', width: '20%' };
+            if (score <= 4) return { label: 'Fair', color: '#ff9800', width: '45%' };
+            if (score <= 6) return { label: 'Good', color: '#4caf50', width: '70%' };
+            return { label: 'Strong', color: '#1e88e5', width: '100%' };
+        }
+
+        function updateSuggestions(criteria) {
+            const suggestions = [];
+            if (!criteria.length) {
+                suggestions.push({ text: 'Make your password at least 12 characters long.', positive: false });
+            } else {
+                suggestions.push({ text: 'Password length is good.', positive: true });
+            }
+            if (!criteria.uppercase) {
+                suggestions.push({ text: 'Add at least one uppercase letter.', positive: false });
+            } else {
+                suggestions.push({ text: 'Includes uppercase letters.', positive: true });
+            }
+            if (!criteria.lowercase) {
+                suggestions.push({ text: 'Add at least one lowercase letter.', positive: false });
+            } else {
+                suggestions.push({ text: 'Includes lowercase letters.', positive: true });
+            }
+            if (!criteria.number) {
+                suggestions.push({ text: 'Add at least one number.', positive: false });
+            } else {
+                suggestions.push({ text: 'Includes numbers.', positive: true });
+            }
+            if (!criteria.symbol) {
+                suggestions.push({ text: 'Add at least one symbol like !@#$%.', positive: false });
+            } else {
+                suggestions.push({ text: 'Includes symbols.', positive: true });
+            }
+            if (!criteria.noRepeat) {
+                suggestions.push({ text: 'Avoid repeated characters or simple sequences.', positive: false });
+            } else {
+                suggestions.push({ text: 'No repetitive characters detected.', positive: true });
+            }
+            if (!criteria.noCommon) {
+                suggestions.push({ text: 'Avoid common or easy-to-guess passwords.', positive: false });
+            } else {
+                suggestions.push({ text: 'Password is not a common phrase.', positive: true });
+            }
+            return suggestions;
+        }
+
+        function renderSuggestions(suggestions) {
+            suggestionsList.innerHTML = '';
+            suggestions.forEach(item => {
+                const li = document.createElement('li');
+                li.className = item.positive ? 'positive' : 'negative';
+                li.textContent = item.text;
+                suggestionsList.appendChild(li);
+            });
+        }
+
+        passwordInput.addEventListener('input', () => {
+            const password = passwordInput.value;
+            if (!password) {
+                strengthText.textContent = 'Start typing to evaluate password strength.';
+                meterFill.style.width = '0';
+                meterFill.style.background = '#f44336';
+                suggestionsList.innerHTML = '<li class="negative">Use a longer password with at least 12 characters.</li><li class="negative">Include uppercase letters, lowercase letters, numbers, and symbols.</li><li class="negative">Avoid repeated characters and easy patterns.</li>';
+                return;
+            }
+
+            const { score, criteria } = evaluatePassword(password);
+            const strength = getStrengthDetails(score);
+            strengthText.textContent = `${strength.label} password (${score}/7)`;
+            meterFill.style.width = strength.width;
+            meterFill.style.background = strength.color;
+            renderSuggestions(updateSuggestions(criteria));
+        });
+    </script>
+
+    <script>
+        const formulaSelect = document.getElementById('formula-select');
+        const heightInput = document.getElementById('height-input');
+        const weightInput = document.getElementById('weight-input');
+        const genderSelect = document.getElementById('gender-select');
+        const idealWeightResult = document.getElementById('ideal-weight-result');
+        const feedbackResult = document.getElementById('feedback-result');
+
+        function calculateIdealWeight(heightCm, formula, gender) {
+            const height = Number(heightCm);
+            if (!height || height < 50 || height > 250) {
+                return null;
+            }
+
+            if (formula === 'ibw') {
+                const heightInches = height / 2.54;
+                const baseWeight = gender === 'female' ? 45.5 : 50;
+                const additional = Math.max(0, heightInches - 60) * 2.3;
+                return {
+                    weight: baseWeight + additional,
+                    label: `IBW (${gender === 'female' ? 'Devine Female' : 'Devine Male'})`
+                };
+            } else {
+                const idealWeight = 22 * Math.pow(height / 100, 2);
+                return {
+                    weight: idealWeight,
+                    label: 'BMI-Based Ideal Weight'
+                };
+            }
+        }
+
+        function getBmiStatus(weightKg, heightCm) {
+            const weight = Number(weightKg);
+            const height = Number(heightCm);
+
+            if (!weight || !height || height <= 0) return null;
+
+            const bmi = weight / Math.pow(height / 100, 2);
+
+            if (bmi < 18.5) {
+                return { bmi: bmi.toFixed(1), class: 'status-warn', text: 'Underweight: Consider a balanced diet and consult a healthcare provider.' };
+            } else if (bmi <= 24.9) {
+                return { bmi: bmi.toFixed(1), class: 'status-normal', text: 'Normal weight: Maintain your healthy lifestyle!' };
+            } else if (bmi <= 29.9) {
+                return { bmi: bmi.toFixed(1), class: 'status-warn', text: 'Overweight: Consider a healthy diet and regular exercise.' };
+            } else if (bmi <= 34.9) {
+                return { bmi: bmi.toFixed(1), class: 'status-danger', text: 'Obese Class 1: It is advisable to consult a healthcare provider for personalized guidance.' };
+            } else if (bmi <= 39.9) {
+                return { bmi: bmi.toFixed(1), class: 'status-danger', text: 'Obese Class 2: It is crucial to seek medical advice for a comprehensive weight management plan.' };
+            } else {
+                return { bmi: bmi.toFixed(1), class: 'status-danger', text: 'Obese Class 3: It is crucial to seek medical advice for a comprehensive weight management plan.' };
+            }
+        }
+
+        function updateUI() {
+            const idealData = calculateIdealWeight(heightInput.value, formulaSelect.value, genderSelect.value);
+
+            if (!idealData) {
+                idealWeightResult.innerHTML = "Please enter a valid height between 50 and 250 cm.";
+                feedbackResult.style.display = "none";
+                return;
+            }
+
+            idealWeightResult.innerHTML = `Your targeted <strong>${idealData.label}</strong> is <strong>${idealData.weight.toFixed(1)} kg</strong>.`;
+
+            const statusData = getBmiStatus(weightInput.value, heightInput.value);
+            if (statusData) {
+                feedbackResult.className = `feedback-text ${statusData.class}`;
+                feedbackResult.innerHTML = `Current BMI: ${statusData.bmi}<br><small>${statusData.text}</small>`;
+                feedbackResult.style.display = "block";
+            } else {
+                feedbackResult.style.display = "none";
+            }
+        }
+
+        formulaSelect.addEventListener('change', updateUI);
+        genderSelect.addEventListener('change', updateUI);
+        heightInput.addEventListener('input', updateUI);
+        weightInput.addEventListener('input', updateUI);
+    </script>
+</body>
+
+</html>
